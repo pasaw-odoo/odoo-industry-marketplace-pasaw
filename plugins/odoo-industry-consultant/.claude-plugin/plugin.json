@@ -1,0 +1,6 @@
+{
+  "name": "odoo-industry-consultant",
+  "description": "Builds Odoo industry business flows and demo videos",
+  "version": "1.0.0",
+  "author": { "name": "Parth Sawant" }
+}

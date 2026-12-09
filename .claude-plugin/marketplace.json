@@ -1,0 +1,11 @@
+{
+  "name": "odoo-industry-marketplace",
+  "owner": {"name": "Parth Sawant"},
+  "plugins": [
+    {
+      "name": "odoo-industry-consultant",
+      "source": "./plugins/odoo-industry-consultant",
+      "description": "odoo industry flows and demo videos"
+    }
+  ]
+}
