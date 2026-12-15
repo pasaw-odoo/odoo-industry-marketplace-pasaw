@@ -61,6 +61,13 @@ Write `steps.json` new in the video's work folder: `.claude/videos/<module>_<flo
 - `select` only works on a simple `<select>` list. Most lists in Odoo are not like that: for those, `click` the field, then `click` the option.
 - For a field like Customer: `fill` the name, then `click` the name in the list that opens (like steps 2 and 3 above). The name must exist in the database. If it doesn't, Odoo shows companies from the internet.
 
+After you write `steps.json`, make the voice clips. Run from the working directory:
+```bash
+.venv/bin/python <plugin folder>/scripts/voice.py prepare .claude/videos/<module>_<flow_name>/steps.json
+```
+This makes one voice clip for each caption and saves it in the video folder. It also adds a `hold` time to `steps.json`, so each caption stays on the screen until its voice clip ends. Don't change `hold` yourself. The first time, it downloads the voice model, so it takes longer. If it says a package is missing, do step 5 of [setup.md](setup.md) again.
+Run this again only if you change a caption.
+
 **4. Record the video.**
 The server must be running on a new clone: the one you made at the end of step 2. First delete the old report: `rm -f .claude/videos/<module>_<flow_name>/report.json`. Run from the working directory:
 ```bash
@@ -75,8 +82,8 @@ Read `report.json` and look at `fail.png`. They show the step, the selector, the
 
 **6. Finish.**
 Do this only when the status is `passed`. Leave nothing behind except the mp4.
-1. Make the mp4 (`-y` replaces an old one): `ffmpeg -y -loglevel error -i .claude/videos/<module>_<flow_name>/<module>_<flow_name>.webm -c:v libx264 -preset slow -crf 16 -aq-mode 3 -pix_fmt yuv420p -movflags +faststart .claude/videos/<module>_<flow_name>/<module>_<flow_name>.mp4`
-2. Add a voice to the mp4. Use Kokoro (it is free and runs on this computer; if it is not installed, install it yourself). Read each caption out loud, exactly as it is written in `steps.json`, when it shows on the screen. The captions are already written as friendly narration, so the voice sounds like someone explaining the flow. Also add a short, friendly intro at the start (what the flow is and why it is useful) and a short conclusion at the end (what we just did). Save the result over the same mp4, so there is only one video file.
+1. Make the voice file from the voice clips and the start times that `record.js` wrote: `.venv/bin/python <plugin folder>/scripts/voice.py merge .claude/videos/<module>_<flow_name>/steps.json`
+2. Make the mp4 with the voice (`-y` replaces an old one): `ffmpeg -y -loglevel error -i .claude/videos/<module>_<flow_name>/<module>_<flow_name>.webm -i .claude/videos/<module>_<flow_name>/voice.wav -c:v libx264 -preset slow -crf 16 -aq-mode 3 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart .claude/videos/<module>_<flow_name>/<module>_<flow_name>.mp4`
 3. Save the new selectors in `<plugin folder>/library/selector.md` (see below). Take them from `steps.json` before you delete it.
 4. In the video folder, delete everything except the mp4.
 5. Do part D of [database.md](database.md). It keeps the template: that makes the next video of this module fast.

@@ -17,6 +17,7 @@ google-chrome --version                        # must print a version
 ffmpeg -version                                # must print a version
 psql --version                                 # must print a version
 curl --version                                 # must print a version (step 3 needs it)
+espeak-ng --version                            # must print a version (the voice needs it)
 ```
 
 These need sudo, and there is no sudo in the sandbox. If anything fails, tell the user **everything** missing in one message, with these commands to run outside the sandbox. Ask them to start Claude again after installing, and stop.
@@ -27,6 +28,7 @@ These need sudo, and there is no sudo in the sandbox. If anything fails, tell th
 | ffmpeg | `sudo apt install -y ffmpeg` |
 | PostgreSQL | `sudo apt install -y postgresql postgresql-client && sudo -u postgres createuser --createdb $USER` |
 | curl | `sudo apt install -y curl` |
+| espeak-ng | `sudo apt install -y espeak-ng` |
 
 ## Step 3: nvm, Node.js and npm (you install these)
 
@@ -91,9 +93,12 @@ Make the venv if it is missing or broken, then install the packages. This is qui
 ```bash
 [ -x .venv/bin/python ] || python3 -m venv .venv
 .venv/bin/pip install -r community/requirements.txt
+.venv/bin/pip install "kokoro>=0.9.4" soundfile numpy
 ```
 
 If making the venv or pip fails because a system package or the compiler is missing, the error says which. Tell the user the exact install command to run outside the sandbox, ask them to start Claude again, and stop.
+
+The first time the voice runs, Kokoro downloads its model (about 300 MB), so the first video takes longer.
 
 ## Step 6: Check everything again
 

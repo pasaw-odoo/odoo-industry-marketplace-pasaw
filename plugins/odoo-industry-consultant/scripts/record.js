@@ -19,6 +19,7 @@ async function main() {
   await page.waitForSelector('.o_web_client');
   const flow = JSON.parse(fs.readFileSync(stepsFile, 'utf8'));
   await page.screencast.start({ path: outDir + '/' + flow.flow + '.webm', size: { width: 1920, height: 1080 } });
+  const t0 = Date.now();
   let report = { status: 'passed', flow: flow.flow, steps: flow.steps.length };
   if (flow.intro){
     await page.evaluate(() => window.odooAnim.intro());
@@ -26,6 +27,7 @@ async function main() {
   for (const step of flow.steps){
     try {
       await page.evaluate((text) => window.odooAnim.caption(text), step.caption);
+      step.start = Date.now() - t0;
       if (step.animation){
         for (const name of step.animation){
           if (step.selector){
@@ -62,7 +64,7 @@ async function main() {
       }
       await page.waitForLoadState();
       // the ring stays during the pause, so the viewer can see what the step was about
-      await page.waitForTimeout(STEP_PAUSE);
+      await page.waitForTimeout(step.hold || STEP_PAUSE);
       await page.evaluate(() => window.odooAnim.ringOff());
     } catch (error) {
       await page.screenshot({ path: outDir + '/fail.png' });
@@ -76,6 +78,7 @@ async function main() {
       break;
     }
   }
+  fs.writeFileSync(stepsFile, JSON.stringify(flow, null, 2));
   if (report.status === 'passed') {
     await page.waitForTimeout(END_PAUSE);
     if (flow.outro){
