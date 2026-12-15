@@ -45,17 +45,17 @@ Write `steps.json` new in the video's work folder: `.claude/videos/<module>_<flo
 
 ```json
 { "flow": "<module>_<flow_name>", "intro": true, "outro": true, "steps": [
-  { "step": 1, "caption": "Create a new request for quotation", "action": "goto",
+  { "step": 1, "caption": "Let's start by creating a new request for quotation.", "action": "goto",
     "value": "/odoo/action-purchase.purchase_rfq/new" },
-  { "step": 2, "caption": "Choose the vendor", "action": "fill",
+  { "step": 2, "caption": "Next, we choose who we want to buy from: our vendor.", "action": "fill",
     "selector": ".o_field_widget[name='partner_id'] input", "value": "My Care Vendor", "animation": ["highlight"] },
-  { "step": 3, "caption": "Choose the vendor", "action": "click",
+  { "step": 3, "caption": "Next, we choose who we want to buy from: our vendor.", "action": "click",
     "selector": ".o-autocomplete--dropdown-item:not(.o_m2o_dropdown_option):has-text('My Care Vendor') >> nth=0" }
 ]}
 ```
 
 - `intro` and `outro`: `true` for a full video, `false` for a short clip.
-- `caption`: the text of the flow step. If one flow step needs more than one action, write one entry for each action, all with the same caption.
+- `caption`: read the flow step, then write a friendly caption for it, as if you were showing the flow to a colleague and explaining it as you go. Don't copy the flow step word for word. Use short, natural sentences in the second person or "we" ("First, let's create a new request for quotation", "Now we pick the vendor, and the price list fills in by itself"). Say what we do and, when it helps, why. One or two sentences at most: the caption must be easy to read while the action plays. If one flow step needs more than one action, write one entry for each action. Give them the same caption, or a short follow-on line, so the captions flow without repeating themselves.
 - `action`: `click`, `fill`, `select`, `press` or `goto`. The `value` is the text to type (`fill`), the option name (`select`), the key (`press`, like `"Enter"`) or the path (`goto`, like `"/odoo"`).
 - `fill` only types. It does not empty the field first, and it does not press Enter. To change a field that already has a value (like `0.00`): `click` the field, `press` `Control+a`, then `press` each key of the new value, one by one. Don't use `fill` here: it clicks the field again, and the old value is no longer selected.
 - `select` only works on a simple `<select>` list. Most lists in Odoo are not like that: for those, `click` the field, then `click` the option.
@@ -75,12 +75,13 @@ Read `report.json` and look at `fail.png`. They show the step, the selector, the
 
 **6. Finish.**
 Do this only when the status is `passed`. Leave nothing behind except the mp4.
-1. Make the mp4 (`-y` replaces an old one): `ffmpeg -y -loglevel error -i .claude/videos/<module>_<flow_name>/<module>_<flow_name>.webm -c:v libx265 -preset slow -crf 16 -aq-mode 3 -pix_fmt yuv420p -movflags +faststart .claude/videos/<module>_<flow_name>/<module>_<flow_name>.mp4`
-2. Save the new selectors in `<plugin folder>/library/selector.md` (see below). Take them from `steps.json` before you delete it.
-3. In the video folder, delete everything except the mp4.
-4. Do part D of [database.md](database.md). It keeps the template: that makes the next video of this module fast.
-5. Close the Playwright MCP browser. Then delete `<data folder>/odoo.log`, `<data folder>/build.log` (if there is one) and the files in `<data folder>/mcp-output/`. You only need them while you work. Keep `<data folder>/templates.json`, the `dep-` databases, nvm (`<data folder>/nvm`) and the Playwright setup in `<data folder>`.
-6. Tell the user the path of the mp4.
+1. Make the mp4 (`-y` replaces an old one): `ffmpeg -y -loglevel error -i .claude/videos/<module>_<flow_name>/<module>_<flow_name>.webm -c:v libx264 -preset slow -crf 16 -aq-mode 3 -pix_fmt yuv420p -movflags +faststart .claude/videos/<module>_<flow_name>/<module>_<flow_name>.mp4`
+2. Add a voice to the mp4. Use Kokoro (it is free and runs on this computer; if it is not installed, install it yourself). Read each caption out loud, exactly as it is written in `steps.json`, when it shows on the screen. The captions are already written as friendly narration, so the voice sounds like someone explaining the flow. Also add a short, friendly intro at the start (what the flow is and why it is useful) and a short conclusion at the end (what we just did). Save the result over the same mp4, so there is only one video file.
+3. Save the new selectors in `<plugin folder>/library/selector.md` (see below). Take them from `steps.json` before you delete it.
+4. In the video folder, delete everything except the mp4.
+5. Do part D of [database.md](database.md). It keeps the template: that makes the next video of this module fast.
+6. Close the Playwright MCP browser. Then delete `<data folder>/odoo.log`, `<data folder>/build.log` (if there is one) and the files in `<data folder>/mcp-output/`. You only need them while you work. Keep `<data folder>/templates.json`, the `dep-` databases, nvm (`<data folder>/nvm`) and the Playwright setup in `<data folder>`.
+7. Tell the user the path of the mp4.
 
 How to save selectors in `selector.md`: use one section for each app (its technical name, like `point_of_sale`), and one row for each selector. If the app has no section yet, add one. Example:
 
