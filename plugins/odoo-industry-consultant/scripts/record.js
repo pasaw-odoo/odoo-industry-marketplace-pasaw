@@ -1,8 +1,8 @@
 const {chromium} = require('playwright');
 const fs = require('fs');
 const STEP_PAUSE = 1800;
-const END_PAUSE = 3000;
-const TYPE_DELAY = 70;
+const END_PAUSE = 4000;
+const TYPE_DELAY = 50;
 async function main() {
   const stepsFile = process.argv[2];
   const url = process.argv[3];
@@ -31,7 +31,9 @@ async function main() {
       if (step.animation){
         for (const name of step.animation){
           if (step.selector){
-            await page.locator(step.selector).scrollIntoViewIfNeeded();
+            // gentle scroll, and only if needed (scrollIntoViewIfNeeded jumps at once)
+            await page.locator(step.selector).waitFor();
+            await page.locator(step.selector).evaluate((el) => window.odooAnim.smoothScroll(el));
             await page.locator(step.selector).evaluate((el, n) => window.odooAnim.animations[n](el), name);
           } else {
             await page.evaluate((n) => window.odooAnim.animations[n](document.body), name);
@@ -65,6 +67,7 @@ async function main() {
       await page.waitForLoadState();
       // the ring stays during the pause, so the viewer can see what the step was about
       await page.waitForTimeout(step.hold || STEP_PAUSE);
+      await page.locator('.o_loading_indicator').waitFor({ state: 'hidden' }); // Odoo still busy (PDF, email...)
       await page.evaluate(() => window.odooAnim.ringOff());
     } catch (error) {
       await page.screenshot({ path: outDir + '/fail.png' });

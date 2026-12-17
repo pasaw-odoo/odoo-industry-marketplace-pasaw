@@ -21,6 +21,15 @@ A step can have `"animation": [...]`. The names run in order, before the step's 
 3. Put the camera animations (`frameOn`, `frameOff`, `zoom`, `pan`, `zoomOut`) before `highlight` or `spotlight`: `["zoom", "highlight"]`, not the other way. The camera moves first, then the ring shows on the element where it ends up.
 4. Some steps reload the whole page: a `goto` step, and some screens (opening the register in Point of Sale). The frame stays on after the reload, but the zoom is lost. Put `zoom` again if the next step needs it.
 
+## Where not to use frameOn
+
+The frame scales the whole page. On some screens this makes clicks fail. Start the frame on a later step instead:
+- Website (frontend) pages: a field lower on a long page is drawn outside the frame and the click times out. Start the frame on the first back-office step.
+- Sales quotation form (seen with the product configurator in bike_leasing): the product drop-down click fails.
+- A kanban view with a New drop-down (seen on the industry_real_estate Rental Contracts kanban): the drop-down moves under the group header and the click fails.
+
+Each industry's notes in `<library folder>/selector.md` can list more screens.
+
 ## Rhythm
 
 - Not every step needs an animation. About half of the steps is enough. Too many make the video slow.

@@ -23,7 +23,7 @@ Read the whole Knowledge article of the module, `industry/<module>/data/knowledg
 If the module has no article (like `booking_engine`), use the article of an industry that uses the module (like `hotel`), or the module's data and code.
 
 **4. Look for a saved flow.**
-Saved flows are in `<plugin folder>/library/flows/<module>/*.md`. One file is one flow: a title line and the numbered steps.
+Saved flows are in `<library folder>/flows/<module>/*.md`. One file is one flow: a title line and the numbered steps.
 Each module has its own folder, so `flows/construction/` and `flows/construction_developer/` don't mix.
 - A flow does the whole request: use it.
 - A flow does part of the request: use those steps, and make only the missing ones.
@@ -39,7 +39,7 @@ Check every step, also the ones you took from a saved flow. The industry may hav
 When a step is wrong, change the step in your flow. Never change the code or the article: the flow follows the code, not the other way around.
 
 **7. Name and save the flow.**
-The name is `<module>_<flow_name>`. The flow name is a few small words joined by `_` that say what the flow does, like `book_coloring_and_pay` (full name `hair_salon_book_coloring_and_pay`). Save the flow in `<plugin folder>/library/flows/<module>/<flow_name>.md`. The file name has no module prefix, the folder is the module. The title line keeps the full name.
+The name is `<module>_<flow_name>`. The flow name is a few small words joined by `_` that say what the flow does, like `book_coloring_and_pay` (full name `hair_salon_book_coloring_and_pay`). Save the flow in `<library folder>/flows/<module>/<flow_name>.md`. The file name has no module prefix, the folder is the module. The title line keeps the full name.
 - If you used a whole saved flow and only the values changed, don't save it again.
 - If you fixed a step that came from a saved flow, update that flow's file too, so next time the user gets the right flow.
 - If your new flow does all the steps of a saved flow and more, replace the saved flow: delete its file and save the new one.

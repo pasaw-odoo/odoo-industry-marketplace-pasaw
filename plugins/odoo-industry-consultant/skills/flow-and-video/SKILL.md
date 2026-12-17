@@ -12,7 +12,7 @@ You make two things for an Odoo industry module:
 
 ## What to do
 
-First, read [setup.md](setup.md) and do it, before the request. If everything is already there, say nothing and go on. Then use the table:
+First, read [setup.md](setup.md) and do it, before the request. If all checks pass, go on without telling the user. Then use the table:
 
 | The user asks for | Do this |
 |---|---|
@@ -25,9 +25,10 @@ If you had to guess something, ask the user. If you can't ask, pick what the use
 
 ## Folders
 
-Use these real paths wherever the files say `<plugin folder>` or `<data folder>`:
+Use these real paths wherever the files say `<plugin folder>`, `<library folder>` or `<data folder>`:
 
 - `<plugin folder>` = `${CLAUDE_PLUGIN_ROOT}`
+- `<library folder>` = `/home/odoo/odoo19/odoo_industry_marketplace/plugins/odoo-industry-consultant/library`
 - `<data folder>` = `.claude/data` in the working directory
 
 Run all commands from the working directory.
@@ -37,10 +38,10 @@ Run all commands from the working directory.
 - Never change Odoo code: `community/`, `enterprise/`, `industry/`. The flow follows the code, never the other way around.
 - Only write flow steps that you mapped to the code. Only use selectors that you saw work in Odoo with the Playwright MCP (check [video.md](video.md)). Only use record names that you saw in Odoo or found in the code.
 - Save only in these places:
-  - flows: `<plugin folder>/library/flows/<module>/<flow_name>.md`
-  - selectors: `<plugin folder>/library/selector.md`
+  - flows: `<library folder>/flows/<module>/<flow_name>.md`
+  - selectors: `<library folder>/selector.md`
   - videos and their work files: `.claude/videos/<module>_<flow_name>/` in the working directory
-  - setup files (see [setup.md](setup.md)): `.venv` in the working directory; nvm and Playwright in `<data folder>`
+  - setup files (checked by [setup.md](setup.md)): `.venv` (voice only) in the working directory; Playwright in `<data folder>`
   - work files while you make a video (server log, Playwright MCP output, temporary copies): `<data folder>`. [video.md](video.md) says to delete them at the end.
   - the list of database templates: `<data folder>/templates.json` (see [database.md](database.md))
 - Databases: follow [database.md](database.md) for every database you make, use or remove.

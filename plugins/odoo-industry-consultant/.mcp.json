@@ -4,7 +4,7 @@
         "command": "bash",
         "args": [
           "-c",
-          "[ -s \"$PWD/.claude/data/nvm/nvm.sh\" ] && export NVM_DIR=\"$PWD/.claude/data/nvm\" && . \"$NVM_DIR/nvm.sh\" >&2; exec npx -y @playwright/mcp@0.0.86 --browser chrome --headless --no-sandbox --isolated --viewport-size 1920x1080 --output-dir .claude/data/mcp-output"
+          "exec npx -y @playwright/mcp@0.0.86 --browser chrome --headless --no-sandbox --isolated --viewport-size 1920x1080 --output-dir .claude/data/mcp-output"
         ],
         "env": {
           "npm_config_cache": ".claude/data/npm-cache"

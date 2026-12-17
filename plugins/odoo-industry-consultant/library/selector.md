@@ -38,6 +38,8 @@
 | Login page | Login / Password fields | `input[name='login']` / `input[name='password']` |
 | Login page | Log in button | `.oe_login_buttons button.btn-primary:has-text('Log in')` |
 | Form (text or drop-down field, not a date) | Replace the text in a field: click the field, `press` Control+a, `press` Backspace, then `fill` | `.o_field_widget[name='{field}'] input` |
+| Any view | Back button in the breadcrumb (earlier crumbs are folded into ...) | `.o_breadcrumb .o_back_button a` |
+
 
 ## point_of_sale
 
@@ -84,6 +86,10 @@
 | Send pop-up | Send button (customer needs an email) | `.modal button[name='action_send_mail']` |
 | Customer portal `/my/orders/<id>` | Accept & Sign button, then in the pop-up | `a:has-text('Accept & Sign') >> nth=0`, `.modal button.o_portal_sign_submit` |
 | Order form | Delivery smart button | `.oe_stat_button[name='action_view_delivery']` |
+| Quotation form | Other Info / Order Lines tab | `.o_notebook .nav-link:has-text('{tab}')` |
+| Quotation form (Other Info tab) | Quotation template field (keeps the opportunity link; the New drop-down templates do not) | `.o_field_widget[name='sale_order_template_id'] input` |
+| Order form | Projects smart button | `.oe_stat_button[name='action_view_project_ids']` |
+
 
 ## mrp_mps
 
@@ -220,3 +226,75 @@ The Matchmaking page comes from demo data: it only exists when demo data is inst
 | Home menu | App icon | `.o_app[data-menu-xmlid='pet_groomer.menu_pets_root']` |
 | Pets list | Pet row (open the profile) | `.o_data_row:has-text('{pet}') td[name='x_name']` |
 | Pet form | Create Order button | `.o_form_statusbar button:has-text('Create Order')` |
+
+## bike_leasing
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Quotation form | Pricelist / Recurring field (click it, then click the option in the list; the Until field only shows after this) | `.o_field_widget[name='pricelist_id'] input` |
+| Quotation form | Until date field (`fill` the date, like 12/16/2027) | `.o_field_widget[name='x_auto_post_until'] input` |
+| Quotation form | Add Line button | `.o_field_x2many_list_row_add button:has-text('Add Line')` |
+| Quotation form | Product in the open line (then pick the option) | `.o_data_row.o_selected_row [name='product_and_description'] textarea` |
+| Product configurator pop-up | Color swatch | `.modal label[title='{color}']` |
+| Product configurator pop-up | Add an optional product | `.modal tr:has-text('{product}') button[name='sale_product_configurator_add_button']` |
+| Product configurator pop-up | Confirm button | `.modal button[name='sale_product_configurator_confirm_button']` |
+| Quotation form | Monthly Recurring Revenues field | `.o_field_widget[name='x_mrr']` |
+| Delivery form | Disable SMS button in the SMS pop-up | `.modal button[name='dont_send_sms']` |
+| Delivery form | Back to the sales order | `.o_breadcrumb .breadcrumb-item:not(.active) a >> nth=-1` |
+| Invoice form | Until date / Recurring field | `.o_field_widget[name='auto_post_until']` / `.o_field_widget[name='auto_post']` |
+
+Do not use `frameOn` on the quotation form: it breaks the product drop-down click.
+
+## industry_real_estate
+
+Do not use `frameOn` on the Rental Contracts kanban: the New drop-down moves under the group header and the template click fails.
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Home menu | Leasing app icon | `.o_app[data-menu-xmlid='industry_real_estate.menu_root']` |
+| Rental Contracts kanban | New button (opens the template list) | `.o_control_panel button.o-kanban-button-new` |
+| Rental contract form | Property field | `.o_field_widget[name='x_property_id'] input` |
+| Rental contract form | End date in the "From ... to" row (`fill` like 12/15/2027, then `press` Enter) | `.o_row:has(> span:text-is('to')) .o_field_widget[name='end_date'] input` |
+| Rental contract form | Unit price cell of a line (then `press` Control+a and the digits) | `.o_data_row:has-text('{product}') td[name='price_unit']` |
+| Top menu | Infrastructure menu, then Properties item | `.o_menu_sections button[data-menu-xmlid='industry_real_estate.menu_properties_root']`, `.dropdown-item[data-menu-xmlid='industry_real_estate.menu_properties_properties']` |
+| Top menu | Schedule (availability Gantt) | `.o_menu_sections a[data-menu-xmlid='industry_real_estate.menu_availability']` |
+| Properties kanban | Property card | `.o_kanban_record:has-text('{property}')` |
+| Property form | Tab (`tenants_page`, `meter_readings_page`) | `.o_notebook .nav-link[name='{tab}']` |
+| Property form | Tenant row (click the read-only Account cell; it opens nothing) | `.o_notebook .tab-pane.active .o_data_row:has-text('{tenant}') td[name='x_account']` |
+| Property form | Add a line in the open tab | `.o_notebook .tab-pane.active .o_field_x2many_list_row_add button:has-text('Add a line')` |
+| Property form, meter reading line | Meter / Date (`fill` like 12/16/2026, date is required) / Description | `.o_data_row.o_selected_row [name='x_meter_id'] input` / `... [name='x_date'] input` / `... [name='x_description'] input` |
+| Property form, meter reading line | Quantity cell (after the date; then `press` Control+a and the digits) | `.o_data_row.o_selected_row td[name='x_quantity']` |
+| Schedule Gantt | Contract bar | `.o_gantt_pill:has-text('{contract}')` |
+
+## appointment
+
+The booking pop-up opens with Administrator as attendee and in the name. The Staff Bookings Gantt groups rows by attendee, so add the stylist as an attendee too, or the booking shows under Unassigned.
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Home menu | App icon | `.o_app[data-menu-xmlid='appointment.main_menu_appointments']` |
+| Appointment types kanban | Appointment type card (opens Staff Bookings) | `.o_kanban_record:has-text('{type}')` |
+| Staff Bookings Gantt | New button | `.o_control_panel button.o_gantt_button_add` |
+| New Booking pop-up | Remove an attendee tag | `.modal .o_field_widget[name='partner_ids'] .o_tag:has-text('{attendee}') .o_delete` |
+| New Booking pop-up | Attendees field (`fill`, then pick the option) | `.modal .o_field_widget[name='partner_ids'] input` |
+| New Booking pop-up | Staff field (click, `press` Control+a, `press` Backspace, `fill`, pick the option) | `.modal .o_field_widget[name='user_id'] input` |
+| New Booking pop-up | Name field (click, `press` Control+a, `press` Backspace, `fill`) | `.modal .o_field_widget[name='name'] input` |
+| New Booking pop-up | Save button | `.modal button.o_form_button_save` |
+| Staff Bookings Gantt | Booking bar (opens the pop-over) | `.o_gantt_pill:has-text('{booking}')` |
+| Booking pop-over | Status button (Check In, No Show) | `.o_popover button.o_appointment_calendar_popover_status_btn:has-text('{status}')` |
+
+## crm
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Home menu | App icon | `.o_app[data-menu-xmlid='crm.crm_menu_root']` |
+| Pipeline kanban | Opportunity card | `.o_kanban_record:has-text('{opportunity}')` |
+| Opportunity form | New Quotation button | `button[name='action_sale_quotations_new']` |
+
+## hr_timesheet
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Task form | Timesheets tab | `.o_notebook .nav-link[name='page_timesheets']` |
+| Task form | Add a line in Timesheets | `div[name='timesheet_ids'] .o_field_x2many_list_row_add button:has-text('Add a line')` |
+| Task form | Cell input of the open timesheet line (employee_id, name, unit_amount) | `div[name='timesheet_ids'] .o_selected_row td[name='{field}'] input` |

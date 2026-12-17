@@ -44,24 +44,112 @@ function getCursor() {
 // the headless recording does not show the real mouse pointer:
 // draw one and move it to the element before each action
 async function moveCursor(element) {
-    element.scrollIntoView({ block: "center" });
+    await smoothScroll(element);
+    // safety net, for a case smoothScroll missed: "nearest" does nothing when the element is already in view
+    element.scrollIntoView({ block: "nearest" });
+    // with the frame or zoom on, scrollIntoView can scroll the whole page; keepPageStill puts it back,
+    // but only on the next scroll event. Put it back now, or we measure the element where it was
+    // during the scroll and the cursor stops far from it.
+    keepPageStill();
+    // the element can still move while the cursor travels (a list scrolls, a pop-up settles):
+    // measure again after the move and follow it, so the cursor always ends on the element
+    for (let i = 0; i < 3; i++) {
+        const rect = element.getBoundingClientRect();
+        if (!(await glide(rect.left + rect.width / 2, rect.top + rect.height / 2))) {
+            break; // already there
+        }
+        await wait(80);
+    }
+}
+
+// ---------- scroll ----------
+
+// scroll gently, like a person with a mouse wheel, and only when the element is not fully in view.
+// (scrollIntoView jumps at once, and it recenters even an element that is already visible.)
+const SCROLL_MARGIN = 40; // px kept free around the element
+
+// the boxes that scroll the element, from the closest one up to the page
+function scrollBoxes(element) {
+    const boxes = [];
+    const root = document.scrollingElement;
+    for (let box = element.parentElement; box; box = box.parentElement) {
+        if (box === root || box === document.body) {
+            continue;
+        }
+        const overflowY = getComputedStyle(box).overflowY;
+        if ((overflowY === "auto" || overflowY === "scroll") && box.scrollHeight > box.clientHeight + 1) {
+            boxes.push(box);
+        }
+    }
+    // the page itself scrolls only when the camera is at rest: with the frame or zoom, keepPageStill holds it
+    const camAtRest = cam.s === 1 && cam.x === 0 && cam.y === 0 && !framed;
+    if (camAtRest && root && root.scrollHeight > root.clientHeight + 1) {
+        boxes.push(root);
+    }
+    return boxes;
+}
+
+// the part of the screen where the box shows its content
+function visibleArea(box) {
+    if (box === document.scrollingElement) {
+        return { top: 0, bottom: innerHeight };
+    }
+    const rect = box.getBoundingClientRect();
+    return { top: Math.max(rect.top, 0), bottom: Math.min(rect.bottom, innerHeight) };
+}
+
+function animateScroll(box, to) {
+    const from = box.scrollTop;
+    const distance = to - from;
+    // about 1 s per 1000 px, never a flash, never a crawl
+    const duration = Math.min(1200, Math.max(450, Math.abs(distance)));
+    const start = performance.now();
+    return new Promise((resolve) => {
+        const step = (now) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; // slow start, slow end
+            box.scrollTop = from + distance * eased;
+            t < 1 ? requestAnimationFrame(step) : resolve();
+        };
+        requestAnimationFrame(step);
+    });
+}
+
+async function smoothScroll(element) {
+    for (const box of scrollBoxes(element)) {
+        const rect = element.getBoundingClientRect();
+        const area = visibleArea(box);
+        if (rect.top >= area.top + SCROLL_MARGIN && rect.bottom <= area.bottom - SCROLL_MARGIN) {
+            continue; // already in view in this box
+        }
+        // screen pixels -> page pixels: inside the zoomed or framed <body>, the screen is scaled by cam.s
+        const scale = box === document.scrollingElement ? 1 : cam.s;
+        const delta = (rect.top + rect.height / 2 - (area.top + area.bottom) / 2) / scale;
+        const max = box.scrollHeight - box.clientHeight;
+        const to = Math.min(max, Math.max(0, box.scrollTop + delta));
+        if (Math.abs(to - box.scrollTop) >= 1) {
+            await animateScroll(box, to);
+        }
+    }
+}
+
+// slide the cursor to x, y; false when it is already there
+async function glide(x, y) {
     const cursor = getCursor();
-    const rect = element.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    if (Math.abs(x - cursorX) < 1 && Math.abs(y - cursorY) < 1) {
-        return; // already there (typing moved it first)
+    if (Math.abs(x - cursorX) < 2 && Math.abs(y - cursorY) < 2) {
+        return false;
     }
     const fromX = cursorX;
     const fromY = cursorY;
-    const duration = Math.min(900, Math.max(400, Math.hypot(x - fromX, y - fromY)));
+    const duration = Math.min(900, Math.max(400, 250 + Math.hypot(x - fromX, y - fromY) * 0.6));
     // a point beside the straight line bends the path into a curve, like a real hand
     const bendX = (fromX + x) / 2 - (y - fromY) * 0.1;
     const bendY = (fromY + y) / 2 + (x - fromX) * 0.1;
 
     const points = [];
-    for (let i = 0; i <= 30; i++) {
-        const t = 1 - (1 - i / 30) ** 4;
+    for (let i = 0; i <= 60; i++) {
+        const s = i / 60;
+        const t = s * s * s * (s * (6 * s - 15) + 10); // slow start, slow end, no jump
         const u = 1 - t;
         const px = u * u * fromX + 2 * u * t * bendX + t * t * x;
         const py = u * u * fromY + 2 * u * t * bendY + t * t * y;
@@ -74,7 +162,7 @@ async function moveCursor(element) {
     try {
         sessionStorage.setItem("o_tour_cursor", JSON.stringify({ x, y }));
     } catch {}
-    await wait(400);
+    return true;
 }
 
 // ---------- caption ----------
@@ -146,6 +234,17 @@ function syncOverlay() {
     overlay.style.transform = still
         ? ""
         : `translate(${-ox}px, ${-oy}px) scale(${1 / cam.s}) translate(${-cam.x}px, ${-cam.y}px)`;
+    // with a transform, the container becomes the box of its `position: fixed` pop-ups. Its own height
+    // can be 0 (Point of Sale), which gives the pop-up no height: it is cut off and can't be clicked.
+    // Give it the size of the screen, so the pop-ups get the whole screen again.
+    overlay.style.width = still ? "" : `${innerWidth}px`;
+    overlay.style.height = still ? "" : `${innerHeight}px`;
+    // A screen-size box would now cover the page and take its clicks: let clicks pass through it.
+    // Its children (0 px high) take clicks again, so the pop-ups inside them can still be clicked.
+    overlay.style.pointerEvents = still ? "" : "none";
+    for (const child of overlay.children) {
+        child.style.pointerEvents = still ? "" : "auto";
+    }
 }
 
 // the container may be created after the page starts: fix it as soon as it exists
@@ -233,6 +332,7 @@ function clamp(value, size, s) {
 
 // move the camera so the element is at the screen center, at zoom s
 function focusOn(element, s) {
+    keepPageStill(); // a scroll of the whole page not yet put back would make us aim at the wrong place
     const rect = element.getBoundingClientRect();
     // element center on the normal (unzoomed) page
     const cx = (rect.left + rect.width / 2 - cam.x) / cam.s;
@@ -334,9 +434,25 @@ function drawRing(element, shadow) {
             return;
         }
         place();
+        // the click often opens a pop-up over the element: hide the ring while something covers it,
+        // or it shines through the pop-up on a button nobody is looking at
+        box.style.visibility = isCovered(element) ? "hidden" : "";
         requestAnimationFrame(follow);
     };
     requestAnimationFrame(follow);
+}
+
+// true when another element (a pop-up, its dark backdrop, a drop-down) is drawn over the element's center.
+// Our own cursor, ring and caption let clicks through (pointer-events: none), so they are never "on top".
+function isCovered(element) {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
+        return false; // off screen: cannot tell, keep the ring
+    }
+    const top = document.elementFromPoint(x, y);
+    return !!top && top !== element && !element.contains(top) && !top.contains(element);
 }
 
 // highlight: ring with a small glow
@@ -482,7 +598,7 @@ async function odooOutro() {
             background: #714B67;
             border-radius: 50% 50% 0 0 / 70px 70px 0 0; transform: translateY(100%);
             display: flex; align-items: center; justify-content: center;">
-            <span class="site" style="color: #fff; font: 600 24px system-ui; letter-spacing: 1px; margin-top: 30px; opacity: 0;">www.odoo.com</span>
+            <span class="site" style="color: #fff; font: 600 32px system-ui; letter-spacing: 1px; margin-top: 30px; opacity: 0;">www.odoo.com</span>
         </div>`;
     document.documentElement.appendChild(stage);
     const glow = stage.querySelector(".glow");
@@ -491,32 +607,35 @@ async function odooOutro() {
     const footer = stage.querySelector(".footer");
     const site = stage.querySelector(".site");
 
+    // The outro lasts 5 s in the video (5.8 s here: the recording loses ~0.8 s of it)
     // 1. soft background fades in
-    await stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" }).finished;
+    await stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" }).finished;
 
     // 2. logo comes in: small and blurred -> sharp, with the glow behind it
     glow.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }],
-        { duration: 1200, easing: EASE, fill: "forwards" });
+        { duration: 1800, easing: EASE, fill: "forwards" });
     await logo.animate([
         { opacity: 0, transform: "scale(.85)", filter: "blur(10px)" },
         { opacity: 1, transform: "scale(1)", filter: "blur(0)" },
-    ], { duration: 700, easing: EASE, fill: "forwards" }).finished;
+    ], { duration: 1200, easing: EASE, fill: "forwards" }).finished;
 
     // 3. purple footer rises from the bottom, then the light sweeps across the logo
     footer.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0)" }],
-        { duration: 800, easing: EASE, fill: "forwards" });
+        { duration: 1000, easing: EASE, fill: "forwards" });
     site.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }],
-        { duration: 600, delay: 500, easing: EASE, fill: "forwards" });
+        { duration: 800, delay: 700, easing: EASE, fill: "forwards" });
     await shine.animate([{ backgroundPosition: "150% 0" }, { backgroundPosition: "-50% 0" }],
-        { duration: 1100, easing: "ease-in-out", fill: "forwards" }).finished;
+        { duration: 1500, easing: "ease-in-out", fill: "forwards" }).finished;
 
-    // 4. hold. No fade and no remove: the outro is the video's last screen, and record.js stops
+    // 4. hold, while the logo grows very slowly, so the screen is never fully still.
+    // No fade and no remove: the outro is the video's last screen, and record.js stops
     // the recording right after it, so removing the outro would show the page again at the end
-    await wait(400);
+    await logo.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }],
+        { duration: 2600, easing: "ease-out", fill: "forwards" }).finished;
 }
 
 // what record.js can call
-window.odooAnim = { moveCursor, caption, ringOff, intro, odooOutro, animations };
+window.odooAnim = { moveCursor, smoothScroll, caption, ringOff, intro, odooOutro, animations };
 
 // a new page (goto, a click that reloads) starts without the pill and the cursor: draw them again
 // at once, as soon as <html> exists, and without the slide-in, so the viewer sees no second animation
