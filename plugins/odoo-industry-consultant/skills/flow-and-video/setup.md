@@ -1,6 +1,6 @@
 # Setup
 
-Ask the user for their working directory path. Run everything from there.
+Ask the user for their working directory path if not already provided in this conversation. Run everything from there.
 
 Checks:
 
@@ -12,13 +12,14 @@ Checks:
 - `espeak-ng --version`
 - `python3 -c "import ensurepip"`
 - `node -v`: v20 or newer
+- `npm -v`
 - `npm ls --prefix .claude/data playwright`: playwright@1.65.2
 - `ls .claude/data/ms-playwright/ffmpeg-*/ffmpeg-linux`
 - `.venv/bin/python -c "import kokoro, soundfile, numpy"`
 
 All pass: go on.
 
-If a tool below is missing, tell the user everything that is missing in one message, and stop. They run the lines in their own terminal (Ctrl+Alt+T), not with `!`.
+If any system dependency is missing or not working, tell the user all the problems in one message and stop. They run the commands in their own terminal (Ctrl+Alt+T), not with !. Install missing project dependencies yourself.
 
 When you tell the user something is missing or not working, keep it short: say what is missing, then the steps to fix it, one per line, in simple words. Nothing extra.
 
@@ -67,7 +68,8 @@ Install these yourself:
 python3 -m venv .venv
 .venv/bin/pip install "kokoro>=0.9.4" soundfile numpy
 ```
+Recheck all failed checks after installation. Continue only when all checks pass.
 
-The Odoo server runs with `python3`, not the venv. If it fails with `ModuleNotFoundError`, install Odoo's packages for the user.
+The Odoo server runs with python3, not the voice venv. If it fails with ModuleNotFoundError, check community/requirements.txt and install the required packages using a method supported by the system Python
 
 If the user has a problem in any step, read the error and help them fix it.

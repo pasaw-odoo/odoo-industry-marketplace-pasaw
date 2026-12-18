@@ -1,14 +1,23 @@
 {
-    "mcpServers": {
-      "playwright": {
-        "command": "bash",
-        "args": [
-          "-c",
-          "exec npx -y @playwright/mcp@0.0.86 --browser chrome --headless --no-sandbox --isolated --viewport-size 1920x1080 --output-dir .claude/data/mcp-output"
-        ],
-        "env": {
-          "npm_config_cache": ".claude/data/npm-cache"
-        }
-      }
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chrome",
+        "--headless",
+        "--isolated",
+        "--viewport-size",
+        "1920x1080",
+        "--caps",
+        "testing",
+        "--snapshot-mode",
+        "none",
+        "--output-dir",
+        ".claude/data/mcp-output"
+      ]
     }
   }
+}

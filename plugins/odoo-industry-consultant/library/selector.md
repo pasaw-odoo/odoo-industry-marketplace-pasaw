@@ -1,3 +1,7 @@
+# Selector library
+
+Each row contains one Playwright selector. Replace placeholders with actual values and escape them for the selector syntax. Selectors are syntax-checked, not newly verified against live Odoo. Check positional selectors (`nth`) against the intended element before reuse. Existing industry notes are preserved.
+
 ## project
 
 | Screen | Used for | Selector |
@@ -23,7 +27,8 @@
 | Invoice form | Add a line | `.o_field_x2many_list_row_add button:has-text('Add a line')` |
 | Invoice form | Product in the open line (click textarea, not input) | `.o_data_row.o_selected_row [name='product_and_description'] textarea` |
 | Invoice form | Confirm button | `button[name='action_post']` |
-| Invoice form | Send button, then in the pop-up | `.o_statusbar_buttons button[name='action_invoice_sent']`, `.modal button[name='action_send_and_print']` |
+| Invoice form | Send button, then in the pop-up (action 1 of 2) | `.o_statusbar_buttons button[name='action_invoice_sent']` |
+| Invoice form | Send button, then in the pop-up (action 2 of 2) | `.modal button[name='action_send_and_print']` |
 | Invoice form | Pay button | `button[name='action_register_payment']` |
 | Register payment pop-up | Create Payment button | `.modal button[name='action_create_payments']` |
 
@@ -32,10 +37,11 @@
 | Screen | Used for | Selector |
 |---|---|---|
 | Form | Save button | `button.o_form_button_save` |
-| Many2one drop-down | Option in the list | `.o-autocomplete--dropdown-item:not(.o_m2o_dropdown_option):has-text('{value}') >> nth=0` |
+| Many2one drop-down | Option in the list (check position in live Odoo) | `.o-autocomplete--dropdown-item:not(.o_m2o_dropdown_option):has-text('{value}') >> nth=0` |
 | Top menu | User menu | `button.o_user_menu` |
 | User menu | Log out item | `.dropdown-item[data-menu='logout']` |
-| Login page | Login / Password fields | `input[name='login']` / `input[name='password']` |
+| Login page | Login / Password fields (action 1 of 2) | `input[name='login']` |
+| Login page | Login / Password fields (action 2 of 2) | `input[name='password']` |
 | Login page | Log in button | `.oe_login_buttons button.btn-primary:has-text('Log in')` |
 | Form (text or drop-down field, not a date) | Replace the text in a field: click the field, `press` Control+a, `press` Backspace, then `fill` | `.o_field_widget[name='{field}'] input` |
 | Any view | Back button in the breadcrumb (earlier crumbs are folded into ...) | `.o_breadcrumb .o_back_button a` |
@@ -84,7 +90,8 @@
 | Quotation form | Send button | `button[name='action_quotation_send']` |
 | Send pop-up | Continue (first time only, document layout) | `.modal button[name='document_layout_save']` |
 | Send pop-up | Send button (customer needs an email) | `.modal button[name='action_send_mail']` |
-| Customer portal `/my/orders/<id>` | Accept & Sign button, then in the pop-up | `a:has-text('Accept & Sign') >> nth=0`, `.modal button.o_portal_sign_submit` |
+| Customer portal `/my/orders/<id>` | Accept & Sign button, then in the pop-up (action 1 of 2) (check position in live Odoo) | `a:has-text('Accept & Sign') >> nth=0` |
+| Customer portal `/my/orders/<id>` | Accept & Sign button, then in the pop-up (action 2 of 2) | `.modal button.o_portal_sign_submit` |
 | Order form | Delivery smart button | `.oe_stat_button[name='action_view_delivery']` |
 | Quotation form | Other Info / Order Lines tab | `.o_notebook .nav-link:has-text('{tab}')` |
 | Quotation form (Other Info tab) | Quotation template field (keeps the opportunity link; the New drop-down templates do not) | `.o_field_widget[name='sale_order_template_id'] input` |
@@ -102,7 +109,8 @@
 
 | Screen | Used for | Selector |
 |---|---|---|
-| Manufacturing order form | Gear (actions) button, then Split | `.o_control_panel button[data-hotkey='u']`, `.o-dropdown--menu .o-dropdown-item:has-text('Split')` |
+| Manufacturing order form | Gear (actions) button, then Split (action 1 of 2) | `.o_control_panel button[data-hotkey='u']` |
+| Manufacturing order form | Gear (actions) button, then Split (action 2 of 2) | `.o-dropdown--menu .o-dropdown-item:has-text('Split')` |
 | Split pop-up | Max Batch Size (then `press` Control+a, the number, Tab) | `.modal .o_field_widget[name='max_batch_size'] input` |
 | Split pop-up | Split button | `.modal button[name='action_split']` |
 
@@ -110,14 +118,19 @@
 
 | Screen | Used for | Selector |
 |---|---|---|
-| Shop Floor (first time) | Activate work centers, one card, Confirm | `button:has-text('Activate your Work Centers')`, `.modal .o_workcenter_button:has-text('{workcenter}')`, `.modal footer button:has-text('Confirm')` |
+| Shop Floor (first time) | Activate work centers, one card, Confirm (action 1 of 3) | `button:has-text('Activate your Work Centers')` |
+| Shop Floor (first time) | Activate work centers, one card, Confirm (action 2 of 3) | `.modal .o_workcenter_button:has-text('{workcenter}')` |
+| Shop Floor (first time) | Activate work centers, one card, Confirm (action 3 of 3) | `.modal footer button:has-text('Confirm')` |
 | Shop Floor | Work center tab | `button.o_work_center_btn:has-text('{workcenter}')` |
 | Shop Floor | Remove the MO Ready filter | `.o_searchview_facet .o_facet_remove` |
 | Shop Floor card | Start button | `.o_mrp_display_record:has-text('{mo}') .o_mrp_display_record_start_btn` |
-| Shop Floor card | Button of a step (ingredient, check, lot) | `.o_mrp_display_record:has-text('{mo}') .o_mrp_record_line:has-text('{step}') button >> nth=-1` |
-| Shop Floor | Lot row in the ingredient pop-up | `.modal .o_data_row td >> nth=1` |
-| Shop Floor | Measure input (click, `press` Control+a, then the digits, one key each) and Save | `.modal input.o_input`, `.modal button:has-text('Save')` |
-| Shop Floor | Register Production: quantity, Generate Lot, Validate | `.modal input.o_input >> nth=0`, `.modal button:has-text('Generate Lot')`, `.modal button:has-text('Validate')` |
+| Shop Floor card | Button of a step (ingredient, check, lot) (check position in live Odoo) | `.o_mrp_display_record:has-text('{mo}') .o_mrp_record_line:has-text('{step}') button >> nth=-1` |
+| Shop Floor | Lot row in the ingredient pop-up (check position in live Odoo) | `.modal .o_data_row td >> nth=1` |
+| Shop Floor | Measure input (click, `press` Control+a, then the digits, one key each) and Save (action 1 of 2) | `.modal input.o_input` |
+| Shop Floor | Measure input (click, `press` Control+a, then the digits, one key each) and Save (action 2 of 2) | `.modal button:has-text('Save')` |
+| Shop Floor | Register Production: quantity, Generate Lot, Validate (action 1 of 3) (check position in live Odoo) | `.modal input.o_input >> nth=0` |
+| Shop Floor | Register Production: quantity, Generate Lot, Validate (action 2 of 3) | `.modal button:has-text('Generate Lot')` |
+| Shop Floor | Register Production: quantity, Generate Lot, Validate (action 3 of 3) | `.modal button:has-text('Validate')` |
 | Shop Floor card | Produce button | `.o_mrp_display_record:has-text('{mo}') button:has-text('Produce')` |
 
 ## stock
@@ -134,7 +147,9 @@
 | Replenishment list | Order button of a product | `.o_data_row:has(td[name='product_id']:has-text('{product}')) button:has-text('Order')` |
 | Receipt / delivery form | Validate button | `button[name='button_validate']` |
 | Receipt form | Details button of a line | `.o_data_row:has-text('{product}') button:has-text('Details')` |
-| Receipt Details pop-up | Lot cell, the lot input, Save | `.modal .o_data_row td[name='lot_name']`, `.modal .o_data_row.o_selected_row td[name='lot_name'] input`, `.modal .o_form_button_save` |
+| Receipt Details pop-up | Lot cell, the lot input, Save (action 1 of 3) | `.modal .o_data_row td[name='lot_name']` |
+| Receipt Details pop-up | Lot cell, the lot input, Save (action 2 of 3) | `.modal .o_data_row.o_selected_row td[name='lot_name'] input` |
+| Receipt Details pop-up | Lot cell, the lot input, Save (action 3 of 3) | `.modal .o_form_button_save` |
 
 ## construction_developer
 
@@ -171,7 +186,7 @@
 | Home menu | App icon | `.o_app[data-menu-xmlid='spreadsheet_dashboard.spreadsheet_dashboard_menu_root']` |
 | Dashboards menu | A dashboard | `.o_dashboard_name:text-is('{dashboard}')` |
 | Dashboard | Open the filter panel | `.o_control_panel .o_searchview_dropdown_toggler` |
-| Dashboard filter | Sales Order criteria (use `fill`, do not click first) | `input[placeholder='Select one or several criteria'] >> nth=1` |
+| Dashboard filter | Sales Order criteria (use `fill`, do not click first) (check position in live Odoo) | `input[placeholder='Select one or several criteria'] >> nth=1` |
 | Dashboard filter | Value in the list | `.o-autocomplete--dropdown-item:has-text('{order}')` |
 | Dashboard filter | Filter button | `button:text-is('Filter')` |
 
@@ -194,9 +209,11 @@ The Matchmaking page comes from demo data: it only exists when demo data is inst
 
 | Screen | Used for | Selector |
 |---|---|---|
-| Matchmaking form | Name / Email | `form[data-model_name='res.partner'] input[name='name']` / `... input[name='email']` |
+| Matchmaking form | Name / Email (action 1 of 2) | `form[data-model_name='res.partner'] input[name='name']` |
+| Matchmaking form | Name / Email (action 2 of 2) | `form[data-model_name='res.partner'] input[name='email']` |
 | Matchmaking form | Category checkbox | `label.s_website_form_check_label:text-is('{category}')` |
-| Matchmaking form | Minimum / Maximum price | `input[name='x_min_price']` / `input[name='x_max_price']` |
+| Matchmaking form | Minimum / Maximum price (action 1 of 2) | `input[name='x_min_price']` |
+| Matchmaking form | Minimum / Maximum price (action 2 of 2) | `input[name='x_max_price']` |
 | Matchmaking form | Rooms drop-down (`select` action) | `.s_website_form_field:has(.s_website_form_label_content:text-is('Rooms')) select` |
 | Matchmaking form | Notification box (required) | `label.s_website_form_check_label:has-text('I want to be notified')` |
 | Matchmaking form | Submit | `.s_website_form_send` |
@@ -212,7 +229,7 @@ The Matchmaking page comes from demo data: it only exists when demo data is inst
 | Order form | Room in the open line (click textarea, then pick the option) | `.o_data_row.o_selected_row [name='product_and_description'] textarea` |
 | Room options pop-up | Confirm button | `.modal button.btn-primary:has-text('Confirm')` |
 | Order form | Arrival date field (opens the calendar) | `.o_field_widget[name='rental_start_date'] .o_input:not(.o_daterange_end)` |
-| Calendar pop-up | Day (click arrival day, then departure day) | `.o_datetime_picker .o_date_item_cell:not(.o_out_of_range):has(div:text-is('{day}')) >> nth=0` |
+| Calendar pop-up | Day (click arrival day, then departure day) (check position in live Odoo) | `.o_datetime_picker .o_date_item_cell:not(.o_out_of_range):has(div:text-is('{day}')) >> nth=0` |
 | Calendar pop-up | Apply button | `.o_datetime_picker button:has-text('Apply')` |
 | Order form | Check In button | `button[name='action_open_pickup']` |
 | Order form | Check Out button | `button[name='action_open_return']` |
@@ -240,8 +257,9 @@ The Matchmaking page comes from demo data: it only exists when demo data is inst
 | Product configurator pop-up | Confirm button | `.modal button[name='sale_product_configurator_confirm_button']` |
 | Quotation form | Monthly Recurring Revenues field | `.o_field_widget[name='x_mrr']` |
 | Delivery form | Disable SMS button in the SMS pop-up | `.modal button[name='dont_send_sms']` |
-| Delivery form | Back to the sales order | `.o_breadcrumb .breadcrumb-item:not(.active) a >> nth=-1` |
-| Invoice form | Until date / Recurring field | `.o_field_widget[name='auto_post_until']` / `.o_field_widget[name='auto_post']` |
+| Delivery form | Back to the sales order (check position in live Odoo) | `.o_breadcrumb .breadcrumb-item:not(.active) a >> nth=-1` |
+| Invoice form | Until date / Recurring field (action 1 of 2) | `.o_field_widget[name='auto_post_until']` |
+| Invoice form | Until date / Recurring field (action 2 of 2) | `.o_field_widget[name='auto_post']` |
 
 Do not use `frameOn` on the quotation form: it breaks the product drop-down click.
 
@@ -256,13 +274,16 @@ Do not use `frameOn` on the Rental Contracts kanban: the New drop-down moves und
 | Rental contract form | Property field | `.o_field_widget[name='x_property_id'] input` |
 | Rental contract form | End date in the "From ... to" row (`fill` like 12/15/2027, then `press` Enter) | `.o_row:has(> span:text-is('to')) .o_field_widget[name='end_date'] input` |
 | Rental contract form | Unit price cell of a line (then `press` Control+a and the digits) | `.o_data_row:has-text('{product}') td[name='price_unit']` |
-| Top menu | Infrastructure menu, then Properties item | `.o_menu_sections button[data-menu-xmlid='industry_real_estate.menu_properties_root']`, `.dropdown-item[data-menu-xmlid='industry_real_estate.menu_properties_properties']` |
+| Top menu | Infrastructure menu, then Properties item (action 1 of 2) | `.o_menu_sections button[data-menu-xmlid='industry_real_estate.menu_properties_root']` |
+| Top menu | Infrastructure menu, then Properties item (action 2 of 2) | `.dropdown-item[data-menu-xmlid='industry_real_estate.menu_properties_properties']` |
 | Top menu | Schedule (availability Gantt) | `.o_menu_sections a[data-menu-xmlid='industry_real_estate.menu_availability']` |
 | Properties kanban | Property card | `.o_kanban_record:has-text('{property}')` |
 | Property form | Tab (`tenants_page`, `meter_readings_page`) | `.o_notebook .nav-link[name='{tab}']` |
 | Property form | Tenant row (click the read-only Account cell; it opens nothing) | `.o_notebook .tab-pane.active .o_data_row:has-text('{tenant}') td[name='x_account']` |
 | Property form | Add a line in the open tab | `.o_notebook .tab-pane.active .o_field_x2many_list_row_add button:has-text('Add a line')` |
-| Property form, meter reading line | Meter / Date (`fill` like 12/16/2026, date is required) / Description | `.o_data_row.o_selected_row [name='x_meter_id'] input` / `... [name='x_date'] input` / `... [name='x_description'] input` |
+| Property form, meter reading line | Meter / Date (`fill` like 12/16/2026, date is required) / Description (action 1 of 3) | `.o_data_row.o_selected_row [name='x_meter_id'] input` |
+| Property form, meter reading line | Meter / Date (`fill` like 12/16/2026, date is required) / Description (action 2 of 3) | `.o_data_row.o_selected_row [name='x_date'] input` |
+| Property form, meter reading line | Meter / Date (`fill` like 12/16/2026, date is required) / Description (action 3 of 3) | `.o_data_row.o_selected_row [name='x_description'] input` |
 | Property form, meter reading line | Quantity cell (after the date; then `press` Control+a and the digits) | `.o_data_row.o_selected_row td[name='x_quantity']` |
 | Schedule Gantt | Contract bar | `.o_gantt_pill:has-text('{contract}')` |
 
