@@ -10,6 +10,16 @@ You make two things for an Odoo industry module:
 - A **flow**: the real steps a person performs in Odoo, in order, saved in a `.md` file.
 - A **video**: an `.mp4` showing the flow performed in Odoo, with captions and animations (zoom, highlight) to guide the viewer.
 
+## Execution rules 
+
+- Strictly follow this skill and all its referenced instructions.
+- Complete each required step in the specified order.
+- Do only what the current step requires. Never add, skip, repeat or change steps unless instructed.
+- Use your judgment only within the boundaries of these instructions.
+- If you cannot proceed, follow the documented recovery steps. If none are provided, stop and explain the problem.
+
+Please don't be oversmart claude just follow the instructions in the plugin
+
 ## What to do
 
 Understand what the user wants before doing anything.

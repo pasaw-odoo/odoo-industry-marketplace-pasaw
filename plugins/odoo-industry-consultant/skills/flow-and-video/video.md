@@ -4,7 +4,7 @@ The video shows the business flow in a real Odoo, with clicks, typing, captions,
 
 Your job is to turn the verified flow into `steps.json`. The script `record.js` performs the steps and records the video.
 
-Do not perform a full walkthrough using Playwright MCP before recording. Use MCP only to find or verify a specific selector when it cannot be resolved from saved selectors, Odoo code or tours, or when a recording fails because of a selector.
+Do not perform any walkthrough using Playwright MCP before recording. Use MCP only to find or verify a specific selector when it cannot be resolved from saved selectors, Odoo code or tours, or when a recording fails because of a selector.
 
 Perform only the actions needed to reach the required element. Stop the inspection once the selector is verified.
 
