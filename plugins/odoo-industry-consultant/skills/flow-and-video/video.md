@@ -2,7 +2,11 @@
 
 The video shows the business flow in a real Odoo, with clicks, typing, captions, voice and animations.
 
-Your job is to turn the verified flow into `steps.json`. The script `record.js` performs the steps and records the video. Use Playwright MCP only to find or verify selectors when needed. Never record by hand or perform an unnecessary walk-through before recording.
+Your job is to turn the verified flow into `steps.json`. The script `record.js` performs the steps and records the video.
+
+Do not perform a full walkthrough using Playwright MCP before recording. Use MCP only to find or verify a specific selector when it cannot be resolved from saved selectors, Odoo code or tours, or when a recording fails because of a selector.
+
+Perform only the actions needed to reach the required element. Stop the inspection once the selector is verified.
 
 The video is saved in `.claude/videos/<module>_<flow_name>/<module>_<flow_name>.mp4`. A new successful video replaces the old one.
 
@@ -89,7 +93,7 @@ If a flow step needs several actions, make one entry for each action. Use the sa
 
 Use `goto` only when the path is verified and does not skip required actions in the flow.
 
-Before recording, check that every action, selector, value, caption and animation matches the flow.
+Before recording, check that every action, selector, value and caption matches the flow. Check the animations against [animations.md](animations.md).
 
 **4. Record the video.**
 
@@ -120,7 +124,22 @@ Wait for the recording to finish and read `report.json`.
 
 If the status is `passed`, check that the recording exists and verify the final business result using the recording or the clone's data. If needed, inspect the result with MCP.
 
-Go to step 6 only when the recording succeeds and the business result is correct. Otherwise, go to step 5.
+If the recording failed or the business result is wrong, go to step 5.
+
+Review the recording.
+
+Review the entire WebM before finishing. If you cannot watch it directly, use FFmpeg to extract frames throughout the recording. Use the start times in steps.json to inspect frames before, during and after each animated step.
+
+Check that:
+- Important actions, information and results are clearly visible.
+- Animations help the viewer without hiding context.
+- UI elements do not overlap, disappear or get cut off.
+- Typing, scrolling and cursor movement look natural.
+- Captions match the actions.
+
+If something is wrong, follow step 5 to fix the cause and repeat step 4. Review the new recording again.
+
+Keep extracted frames in the video's work folder. Continue to step 6 only when the recording and business result are correct.
 
 **5. Fix failures and record again.**
 
@@ -191,11 +210,18 @@ Continue only after a successful recording with the correct business result.
      -c:a aac -b:a 192k -shortest -movflags +faststart "$V.tmp.mp4"
    ```
 
-3. Check that FFmpeg succeeded and the mp4 has valid video and audio. Rename `$V.tmp.mp4` to `$V.mp4`, replacing the old video only after this check.
-4. Save the verified selectors from `steps.json` as described below.
-5. Close the MCP browser if open. Follow part D of [database.md](database.md).
-6. Delete everything in the video's work folder except the final mp4. Delete the temporary script copies, `odoo.log`, `build.log` and MCP output created by this task. Keep the templates, `templates.json`, Playwright setup and saved library.
-7. Tell the user the path of the mp4.
+3. Check the final video.
+
+   Check that the MP4 has valid video and audio, the voice is not silent or clipped, and the audio and video durations are consistent. Check the voice merge output for timing warnings.
+
+   Review the audio and synchronization directly if possible. Fix any problems before replacing the old video.
+
+   Tell the user which quality checks could not be completed.
+4. Check that FFmpeg succeeded, then rename `$V.tmp.mp4` to `$V.mp4`, replacing the old video only after these checks.
+5. Save the verified selectors from `steps.json` as described below.
+6. Close the MCP browser if open. Follow part D of [database.md](database.md).
+7. Delete everything in the video's work folder except the final mp4. Delete the temporary script copies, `odoo.log`, `build.log` and MCP output created by this task. Keep the templates, `templates.json`, Playwright setup and saved library.
+8. Tell the user the path of the mp4.
 
 If finishing fails, keep the files needed to fix it, close the MCP browser, clean up the clone and tell the user the error. Never delete an existing successful mp4 because a new attempt failed.
 
@@ -218,4 +244,4 @@ Use one section for each app, using its technical module name, and one row for e
 - If a saved selector is correct, leave its row unchanged.
 - If a saved selector was wrong, replace its row with the verified selector.
 - If a selector is new, add it to the correct module section.
-- Preserve unrelated selectors and existing notes. Do not add duplicate rows or unverified selectors.
+- Preserve unrelated selectors. Do not add duplicate rows or unverified selectors.

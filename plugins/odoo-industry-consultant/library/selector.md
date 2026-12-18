@@ -1,7 +1,5 @@
 # Selector library
 
-Each row contains one Playwright selector. Replace placeholders with actual values and escape them for the selector syntax. Selectors are syntax-checked, not newly verified against live Odoo. Check positional selectors (`nth`) against the intended element before reuse. Existing industry notes are preserved.
-
 ## project
 
 | Screen | Used for | Selector |
@@ -45,7 +43,6 @@ Each row contains one Playwright selector. Replace placeholders with actual valu
 | Login page | Log in button | `.oe_login_buttons button.btn-primary:has-text('Log in')` |
 | Form (text or drop-down field, not a date) | Replace the text in a field: click the field, `press` Control+a, `press` Backspace, then `fill` | `.o_field_widget[name='{field}'] input` |
 | Any view | Back button in the breadcrumb (earlier crumbs are folded into ...) | `.o_breadcrumb .o_back_button a` |
-
 
 ## point_of_sale
 
@@ -96,7 +93,6 @@ Each row contains one Playwright selector. Replace placeholders with actual valu
 | Quotation form | Other Info / Order Lines tab | `.o_notebook .nav-link:has-text('{tab}')` |
 | Quotation form (Other Info tab) | Quotation template field (keeps the opportunity link; the New drop-down templates do not) | `.o_field_widget[name='sale_order_template_id'] input` |
 | Order form | Projects smart button | `.oe_stat_button[name='action_view_project_ids']` |
-
 
 ## mrp_mps
 
@@ -163,6 +159,10 @@ Each row contains one Playwright selector. Replace placeholders with actual valu
 | Delivery progress list | Select a line | `.o_data_row:has-text('{product}') .o_list_record_selector input` |
 | Delivery progress list | Deliver button | `.o_selection_container button:has-text('Deliver')` |
 | Delivery progress list | Back from the manufacturing order | `.o_breadcrumb .breadcrumb-item:has-text('Show Delivery Progress') a` |
+| Quotation form (saved first, or the wand does nothing) | Magic wand on a line (opens the order's bill of materials) | `.o_data_row:has-text('{product}') button:has(i[data-icon='wand_stars'])` |
+| Order BOM pop-up | Quantity cell of a component (then `press` Control+a, then the number) | `.modal .o_data_row:has-text('{component}') td[name='product_qty']` |
+| Order BOM pop-up | Save button | `.modal .o_form_button_save` |
+| Delivery progress list | Save the edited line (needed before the line can be selected) | `.o_control_panel button.o_list_button_save` |
 
 ## purchase
 
@@ -204,8 +204,6 @@ Each row contains one Playwright selector. Replace placeholders with actual valu
 | Meetings calendar | New button | `button.o-calendar-button-new` |
 
 ## property_listing
-
-The Matchmaking page comes from demo data: it only exists when demo data is installed.
 
 | Screen | Used for | Selector |
 |---|---|---|
@@ -261,11 +259,7 @@ The Matchmaking page comes from demo data: it only exists when demo data is inst
 | Invoice form | Until date / Recurring field (action 1 of 2) | `.o_field_widget[name='auto_post_until']` |
 | Invoice form | Until date / Recurring field (action 2 of 2) | `.o_field_widget[name='auto_post']` |
 
-Do not use `frameOn` on the quotation form: it breaks the product drop-down click.
-
 ## industry_real_estate
-
-Do not use `frameOn` on the Rental Contracts kanban: the New drop-down moves under the group header and the template click fails.
 
 | Screen | Used for | Selector |
 |---|---|---|
@@ -288,8 +282,6 @@ Do not use `frameOn` on the Rental Contracts kanban: the New drop-down moves und
 | Schedule Gantt | Contract bar | `.o_gantt_pill:has-text('{contract}')` |
 
 ## appointment
-
-The booking pop-up opens with Administrator as attendee and in the name. The Staff Bookings Gantt groups rows by attendee, so add the stylist as an attendee too, or the booking shows under Unassigned.
 
 | Screen | Used for | Selector |
 |---|---|---|
