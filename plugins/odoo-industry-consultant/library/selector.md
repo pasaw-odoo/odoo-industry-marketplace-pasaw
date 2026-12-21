@@ -311,3 +311,39 @@
 | Task form | Timesheets tab | `.o_notebook .nav-link[name='page_timesheets']` |
 | Task form | Add a line in Timesheets | `div[name='timesheet_ids'] .o_field_x2many_list_row_add button:has-text('Add a line')` |
 | Task form | Cell input of the open timesheet line (employee_id, name, unit_amount) | `div[name='timesheet_ids'] .o_selected_row td[name='{field}'] input` |
+
+## night_clubs
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Website home page | TICKETS link of the party | `a[href*='/event/{event_slug}']:text-is('TICKETS')` |
+
+## website_event
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Event page | Register button (desktop block; the mobile one is hidden) | `.d-lg-block button[data-bs-target='#modal_ticket_registration']` |
+| Tickets window | + button of a ticket | `.o_wevent_ticket_selector[name='{ticket}'] button[data-increment-type='plus']` |
+| Tickets window | Register button | `#modal_ticket_registration button[type='submit']` |
+| Attendees window | Name / Email of attendee 1 (`{field}` = name or email) | `#modal_attendees_registration input[name*='1-{field}']` |
+| Attendees window | Submit (Go to Payment for paid tickets) | `#modal_attendees_registration button[type='submit']` |
+
+## payment
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Shop payment page | Pay now button (rendered twice, use the visible one) | `button[name='o_payment_submit_button']:visible` |
+
+## payment_demo
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Shop payment page | Payment Details (test data) field | `input[name='customer_input']` |
+
+## event
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Home menu | App icon | `.o_app[data-menu-xmlid='event.event_main_menu']` |
+| Events kanban | Event card | `.o_kanban_record:has-text('{event}')` |
+| Event form | Attendees smart button | `.oe_stat_button:has-text('Attendees')` |

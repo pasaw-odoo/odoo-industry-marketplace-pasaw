@@ -35,6 +35,8 @@ For each action that needs a selector, look in this order:
 
 Stop looking when you have a reliable selector. Do not use MCP to check every saved or code-based selector.
 
+Before using Playwright MCP, list the exact selectors you cannot resolve from saved selectors, code or tours. Use MCP only for those selectors. Never click Save, Confirm, Sign, Deliver, Create Invoice or any button that changes the record's state, unless that state is required to reach a listed selector. Stop MCP as soon as the last listed selector is verified.
+
 Prefer stable selectors using technical names, IDs or classes. Use text when needed to identify the correct element. Never use changing database IDs. Each selector must find exactly one intended element. Do not use `nth` just to hide an ambiguous selector.
 
 Use selectors accepted by `page.locator()`, not MCP references, JavaScript locator expressions or Odoo tour-only syntax.
@@ -129,6 +131,8 @@ If the recording failed or the business result is wrong, go to step 5.
 Review the recording.
 
 Review the entire WebM before finishing. If you cannot watch it directly, use FFmpeg to extract frames throughout the recording. Use the start times in steps.json to inspect frames before, during and after each animated step.
+
+Review frames from every step of the final recording, including steps unchanged since an earlier attempt.
 
 Check that:
 - Important actions, information and results are clearly visible.

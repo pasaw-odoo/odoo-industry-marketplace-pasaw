@@ -18,7 +18,7 @@ You make two things for an Odoo industry module:
 - Use your judgment only within the boundaries of these instructions.
 - If you cannot proceed, follow the documented recovery steps. If none are provided, stop and explain the problem.
 
-Please don't be oversmart claude just follow the instructions in the plugin
+Please follow the instructions given don't do anyting else 
 
 ## What to do
 

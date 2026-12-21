@@ -228,6 +228,11 @@ function syncOverlay() {
     const still = cam.s === 1 && cam.x === 0 && cam.y === 0;
     overlay.style.transformOrigin = "0 0";
     overlay.style.transition = "none";
+    // out of the page flow while the camera moves: in the backend <body> is a flex column, and the
+    // screen-size container below would take half of the height from the action manager (form cut in half)
+    overlay.style.position = still ? "" : "absolute";
+    overlay.style.top = still ? "" : "0";
+    overlay.style.left = still ? "" : "0";
     // the container sits at the end of <body> (offsetTop, not 0): its own corner is not the screen corner
     const ox = overlay.offsetLeft;
     const oy = overlay.offsetTop;
@@ -241,9 +246,30 @@ function syncOverlay() {
     overlay.style.height = still ? "" : `${innerHeight}px`;
     // A screen-size box would now cover the page and take its clicks: let clicks pass through it.
     // Its children (0 px high) take clicks again, so the pop-ups inside them can still be clicked.
-    overlay.style.pointerEvents = still ? "" : "none";
+    // Only the children Odoo lets take clicks: some are `pointer-events: none` on purpose (website's
+    // full-screen indication covers the top of the screen) and would block the clicks there.
     for (const child of overlay.children) {
-        child.style.pointerEvents = still ? "" : "auto";
+        if (child.__tourPointer) {
+            child.style.pointerEvents = ""; // undo ours first, to read Odoo's own value below
+            child.__tourPointer = false;
+        }
+    }
+    overlay.style.pointerEvents = "";
+    if (!still) {
+        const children = [...overlay.children];
+        const own = children.map((child) => getComputedStyle(child).pointerEvents);
+        overlay.style.pointerEvents = "none";
+        children.forEach((child, i) => {
+            if (own[i] !== "none") {
+                child.style.pointerEvents = "auto";
+                child.__tourPointer = true;
+            }
+        });
+    }
+    // a child added later (while zoomed) would inherit `none` from the container: sync it too
+    if (!overlay.__tourWatched) {
+        overlay.__tourWatched = true;
+        new MutationObserver(syncOverlay).observe(overlay, { childList: true });
     }
 }
 
@@ -320,7 +346,17 @@ function setCamera(s, x, y) {
         body.__overlayWatched = true;
         watchOverlay();
     }
-    return wait(1000);
+    const thisCam = cam;
+    return wait(1000).then(() => {
+        // back at rest: remove the transform itself, not only its values. Any transform on <body>, even
+        // scale(1), makes it the box of every `position: fixed` element: on a website page that scrolls,
+        // the fixed header, pop-ups and modals would then scroll away with the page.
+        if (cam === thisCam && s === 1 && x === 0 && y === 0) {
+            body.style.transform = "";
+            body.style.transition = "";
+            body.style.transformOrigin = "";
+        }
+    });
 }
 
 // keep the page edge right: page bigger than the screen -> no empty space,
@@ -348,6 +384,9 @@ async function zoomIn(element) {
     const height = rect.height / cam.s;
     // zoom less on big elements, so the whole element stays on screen
     const s = Math.max(baseScale(), Math.min(ZOOM, (0.8 * innerWidth) / width, (0.8 * innerHeight) / height));
+    if (s <= baseScale()) {
+        return zoomOut(); // too big to zoom: stay at the normal view, centered (the frame must not slide)
+    }
     await focusOn(element, s);
 }
 
@@ -467,7 +506,7 @@ function spotlight(element) {
 
 // after the step's action: remove the ring (highlight or spotlight)
 function ringOff() {
-    document.querySelectorAll(".o_tour_ring").forEach((ring) => ring.remove()); // a step can have both highlight and spotlight
+    document.querySelectorAll(".o_tour_ring").forEach((ring) => ring.remove()); // every ring, whatever drew it
 }
 
 // ---------- animations by name: the step's `animation` key lists them ----------

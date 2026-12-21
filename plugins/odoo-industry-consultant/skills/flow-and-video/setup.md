@@ -1,7 +1,7 @@
 # Setup
 
 Ask the user for their working directory path if not already provided in this conversation. Run everything from there.
-
+Don't do anything else just follow this below steps only
 Checks:
 
 - `ls -d community enterprise industry`: all three are listed. If not, tell the user which ones to clone there, and stop.
@@ -9,9 +9,8 @@ Checks:
 - `ffmpeg -version`
 - `psql -d postgres -Atc "select 1"`: prints `1`
 - `curl --version`
-- `espeak-ng --version`
 - `python3 -c "import ensurepip"`
-- `node -v`: v20 or newer
+- `node -v`: (v26.15.1 only)
 - `npm -v`
 - `npm ls --prefix .claude/data playwright`: playwright@1.65.2
 - `ls .claude/data/ms-playwright/ffmpeg-*/ffmpeg-linux`
@@ -43,12 +42,6 @@ PostgreSQL:
 ```bash
 sudo apt install -y postgresql postgresql-client
 sudo -u postgres createuser --createdb $USER
-```
-
-espeak-ng:
-
-```bash
-sudo apt install -y espeak-ng
 ```
 
 Google Chrome and ffmpeg:

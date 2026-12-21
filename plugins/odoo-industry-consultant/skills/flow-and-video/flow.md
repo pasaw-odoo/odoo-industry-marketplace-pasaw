@@ -38,6 +38,7 @@ Include every required click, input, selection, intermediate screen and confirma
 **6. Check the whole flow in the code.**
 **Verify every step before showing or saving the flow, including reused and newly made steps. Never skip this.**
 Check the industry and standard apps' code, including inherited views, buttons, methods, wizards, JavaScript and required data (products, stock, customers, emails). Every step must be mapped to the code.
+For every button, link and field label in the flow, find the exact string in the view XML or JS template before saving. Never write a label from memory.
 Saved flows and articles may be outdated. The current code and data are the source of truth.
 Check that each action is available in the correct screen and business state, all prerequisites are met and each step allows the next one to work.
 Correct wrong steps and recheck any affected steps. Never change the code or article. If a step cannot be verified, do not guess. Tell the user what could not be verified and stop. Go to step 7 only when the entire flow is verified.

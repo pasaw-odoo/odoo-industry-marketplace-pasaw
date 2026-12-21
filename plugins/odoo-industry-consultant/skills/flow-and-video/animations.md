@@ -6,7 +6,7 @@ Use only the animation names below in `"animation": [...]`. They run in order be
 
 | Animation | When to use |
 |---|---|
-| `frameOn` | Add the frame near the beginning of the video. |
+| `frameOn` | Add the frame once, on the first suitable screen. |
 | `frameOff` | Remove the frame before an unsuitable screen or on the last step. |
 | `zoom` | Make small, important information easier to see. |
 | `pan` | Move to a nearby element while already zoomed in. |
@@ -16,9 +16,10 @@ Use only the animation names below in `"animation": [...]`. They run in order be
 
 ## Rules
 
-- Use `frameOn` once on a suitable screen in the starting steps. The frame stays on until `frameOff`. Do not repeat `frameOn` while the frame is active.
-- Keep the frame off on long forms, website pages, pop-ups and screens where scaling causes problems. Restore it only when a suitable screen is reached.
+- Use `frameOn` only once per video, on the first suitable screen, even if that screen comes late in the flow. The frame stays on until `frameOff`.
+- Keep the frame off on long forms, website pages, pop-ups and screens where scaling causes problems. Also keep it off on screens where a menu or pop-up opens near the right or bottom edge, such as the user menu: Odoo opens it toward the real screen edge, and the frame cuts it off.
 - Never zoom inside pop-ups, dropdowns or near the bottom of a long page.
+- Never zoom on website pages. While zoomed, the page itself cannot scroll, so elements further down cannot be reached.
 - When zooming, keep the element and its context visible, such as the product name, field label or record name.
 - While zoomed, use `pan` for nearby related elements or `zoomOut` before moving elsewhere.
 - Reset zoom before opening another screen, pop-up, dropdown or date picker.
@@ -36,4 +37,4 @@ Use only the animation names below in `"animation": [...]`. They run in order be
 
 Review the animation choices across the whole flow before saving `steps.json`. Use animations only where they help the viewer. Keep important information visible and never let an animation interfere with an action.
 
-Captions, cursor movement, scrolling, typing and ring removal are automatic. Never change `animations.js`.
+Captions, cursor movement, scrolling, typing and ring removal are automatic. Never change `animations.js` in `<plugin folder>/scripts/`. If a flow needs something it cannot do, follow [video.md](video.md) to use a temporary copy.
