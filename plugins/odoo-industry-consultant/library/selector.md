@@ -347,3 +347,35 @@
 | Home menu | App icon | `.o_app[data-menu-xmlid='event.event_main_menu']` |
 | Events kanban | Event card | `.o_kanban_record:has-text('{event}')` |
 | Event form | Attendees smart button | `.oe_stat_button:has-text('Attendees')` |
+
+## website
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Website header | Menu link by its URL (Rooms is `/shop` on the hotel site) | `header a.nav-link[href='{url}']:visible` |
+| Website header | Cart icon | `header a[href='/shop/cart']:visible` |
+
+## website_sale
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Shop page | Product name link on a card | `.oe_product:has-text('{product}') h6 a` |
+| Product page | Drop-down attribute (`select` action; only one drop-down attribute on the page) | `.js_product select.js_variant_change` |
+| Product page | Add to cart button (labelled Book on the hotel site; another add_to_cart exists lower on the page) | `#o_wsale_cta_wrapper button[name='add_to_cart']` |
+| Order confirmation page | Thank you heading (shows ~10 s after Pay now; use as a final step without action) | `h3:has-text('Thank you for your order')` |
+
+## website_sale_renting
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Product page | Rental start date field (opens the one-month calendar) | `#rental_product_start_date` |
+| Product page calendar | Next month arrow | `.o_datetime_picker button:has(i[data-icon='chevron_forward'])` |
+| Product page calendar | Day, start then end (weekend days are closed with the default rental calendar) | `.o_datetime_picker .o_date_item_cell:not(.o_out_of_range):has(div:text-is('{day}'))` |
+| Product page | Close the calendar to apply the dates (click the Rental Period label) | `.o_wsale_product_details_content_section_renting .attribute_name strong` |
+
+## payment_demo (express checkout)
+
+| Screen | Used for | Selector |
+|---|---|---|
+| Cart page | Pay with Demo button | `button[data-bs-target^='#o_payment_demo_modal_']` |
+| Demo Express Checkout pop-up | Pay button | `.modal.show button[name='o_payment_submit_button']` |
