@@ -2,8 +2,8 @@
 
 Ask the user for their working directory path if not already provided in this conversation. Run everything from there.
 Don't do anything else just follow this below steps only
-Checks:
 
+Checks:
 - `ls -d community enterprise industry`: all three are listed. If not, tell the user which ones to clone there, and stop.
 - `google-chrome --version`
 - `ffmpeg -version`
@@ -18,7 +18,7 @@ Checks:
 
 All pass: go on.
 
-If any system dependency is missing or not working, tell the user all the problems in one message and stop. They run the commands in their own terminal (Ctrl+Alt+T), not with !. Install missing project dependencies yourself.
+If any system dependency is missing or not working, tell the user all the problems in one message and stop. They run the commands in their own terminal (Ctrl+Alt+T), don't give commands with !.
 
 When you tell the user something is missing or not working, keep it short: say what is missing, then the steps to fix it, one per line, in simple words. Nothing extra.
 
@@ -63,6 +63,6 @@ python3 -m venv .venv
 ```
 Recheck all failed checks after installation. Continue only when all checks pass.
 
-The Odoo server runs with python3, not the voice venv. If it fails with ModuleNotFoundError, check community/requirements.txt and install the required packages using a method supported by the system Python
+The Odoo server runs with python3, not with venv. If it fails with ModuleNotFoundError, check community/requirements.txt and install the required packages using a method supported by the system Python
 
-If the user has a problem in any step, read the error and help them fix it.
+If the user has a problem in any step help them fix it.

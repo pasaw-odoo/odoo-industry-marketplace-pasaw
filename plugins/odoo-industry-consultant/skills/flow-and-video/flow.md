@@ -29,10 +29,10 @@ Saved flows are in `<library folder>/flows/<module>/*.md`. Each file contains on
 - A flow covers part of the request: reuse the relevant steps and make only the missing ones in step 5.
 - No flow fits: make the complete flow in step 5.
 
-**5. Map the code and make the missing steps.**
+**5. Map the code and make the flow steps.**
 Before writing new steps, map the business process from the article to the actual Odoo code. Follow the relevant menus, actions, views, models, fields, buttons, methods, wizards and JavaScript across the industry module and its dependencies.
 For a partial flow, map the missing parts and their connection to the saved steps. For a new flow, map the entire process. Generate steps from the mapped code, never from assumptions.
-The database contains this module, its industry dependencies and required standard apps. Only the industry modules have demo data. Use existing records confirmed in the installed modules' data or demo data. If a required record does not exist, include the steps to create it.
+The database contains this module, its industry dependencies and required standard apps.Use existing records confirmed in the installed modules' data or demo data. If a required record does not exist, include the steps to create it.
 Include every required click, input, selection, intermediate screen and confirmation. Combine reused and new steps in the correct execution order.
 
 **6. Check the whole flow in the code.**

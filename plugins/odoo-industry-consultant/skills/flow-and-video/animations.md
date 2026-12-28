@@ -1,40 +1,24 @@
 # Choose the animations
 
-Use animations to make the business flow easy to understand. Read the whole flow before choosing animations. Focus on important actions, changes and results, not routine navigation.
+Add animations only where they help the viewer understand an important action or result. List them in the step's `"animation": [...]` key, always as a list, even for one name. They run in order, before the step's action. Leave the key out when no animation is needed.
 
-Use only the animation names below in `"animation": [...]`. They run in order before the step's action. Leave out the key when no animation is needed.
-
-| Animation | When to use |
+| Animation | What it does |
 |---|---|
-| `frameOn` | Add the frame once, on the first suitable screen. |
-| `frameOff` | Remove the frame before an unsuitable screen or on the last step. |
-| `zoom` | Make small, important information easier to see. |
-| `pan` | Move to a nearby element while already zoomed in. |
-| `zoomOut` | Return to the normal view. |
-| `highlight` | Draw attention to an important field, button or record. |
-| `spotlight` | Emphasize a major business action. |
+| `frameOn` | Puts the page in a frame. Use it once, on the first suitable screen. The frame stays on, even after a page reload, until `frameOff`. |
+| `frameOff` | Removes the frame. |
+| `zoom` | Zooms in on a small element, such as a field, a total or a button. A large element is not zoomed. |
+| `pan` | Moves to another element while zoomed. |
+| `zoomOut` | Returns to the normal view, inside the frame if the frame is on. |
+| `highlight` | Draws a ring around an element. |
+| `spotlight` | Draws a ring and dims the rest of the page, for a major action. |
 
 ## Rules
 
-- Use `frameOn` only once per video, on the first suitable screen, even if that screen comes late in the flow. The frame stays on until `frameOff`.
-- Keep the frame off on long forms, website pages, pop-ups and screens where scaling causes problems. Also keep it off on screens where a menu or pop-up opens near the right or bottom edge, such as the user menu: Odoo opens it toward the real screen edge, and the frame cuts it off.
-- Never zoom inside pop-ups, dropdowns or near the bottom of a long page.
-- Never zoom on website pages. While zoomed, the page itself cannot scroll, so elements further down cannot be reached.
-- When zooming, keep the element and its context visible, such as the product name, field label or record name.
-- While zoomed, use `pan` for nearby related elements or `zoomOut` before moving elsewhere.
-- Reset zoom before opening another screen, pop-up, dropdown or date picker.
-- `frameOn` and `frameOff` already reset zoom. Do not add unnecessary resets.
-- Put camera animations before `highlight` or `spotlight`. Never combine both rings in one step.
-- `zoom`, `pan`, `highlight` and `spotlight` require a selector.
-- On the last step, use `frameOff` if the frame is active, or `zoomOut` if only zoomed. If neither is active, no reset is needed.
+- `zoom`, `pan`, `highlight` and `spotlight` act on the step's own selector. To show an element without acting on it, add a separate step with that selector and no `action`.
+- Use `zoomOut` before leaving the screen or opening a pop-up, drop-down or date picker. `frameOn` and `frameOff` already reset the zoom.
+- Never zoom on website pages or on elements inside a pop-up or drop-down.
+- Keep the frame off on website pages and on screens with a menu at the right or bottom edge, such as the user menu.
+- Use only one ring per step: `highlight` or `spotlight`, after any camera animation.
+- End the video at the normal view: use `frameOff` on the last step if the frame is on, or `zoomOut` if only zoomed.
 
-## Screen exceptions
-
-- `bike_leasing`: do not use `frameOn` on the quotation form. It breaks the product drop-down click.
-- `industry_real_estate`: do not use `frameOn` on the Rental Contracts kanban. The New drop-down moves under the group header and the template click fails.
-
-## Final check
-
-Review the animation choices across the whole flow before saving `steps.json`. Use animations only where they help the viewer. Keep important information visible and never let an animation interfere with an action.
-
-Captions, cursor movement, scrolling, typing and ring removal are automatic. Never change `animations.js` in `<plugin folder>/scripts/`. If a flow needs something it cannot do, follow [video.md](video.md) to use a temporary copy.
+Captions, cursor, scrolling, typing and ring removal are automatic. Never change `animations.js`.

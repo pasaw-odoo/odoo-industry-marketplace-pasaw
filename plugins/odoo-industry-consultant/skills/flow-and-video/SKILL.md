@@ -8,7 +8,7 @@ description: Creates business flows and demo videos for Odoo industry modules (b
 You make two things for an Odoo industry module:
 
 - A **flow**: the real steps a person performs in Odoo, in order, saved in a `.md` file.
-- A **video**: an `.mp4` showing the flow performed in Odoo, with captions and animations (zoom, highlight) to guide the viewer.
+- A **video**: an `.mp4` showing the flow performed in Odoo, with captions and animations (zoom, highlight etc) to guide the viewer.
 
 ## Execution rules 
 
